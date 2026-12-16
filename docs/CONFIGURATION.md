@@ -379,7 +379,7 @@ in a profile, and accepts optional `DEVICE_INITIAL_SDK_INT` launch-SDK metadata
 as a positive 32-bit decimal integer. Unknown keys, duplicate keys, and missing
 required fields are rejected. The launch-SDK metadata is retained in the profile;
 when absent, the product's initial API level defaults to `32`, following
-PlayIntegrityFix `v4.9-inject-s`. Native property spoofing uses that value for
+PlayIntegrityFix `v4.10-inject-s`. Native property spoofing uses that value for
 `ro.product.first_api_level` and `32` for `ro.board.first_api_level`, without
 overriding other API-level properties. GMS Build spoofing writes the same
 launch-SDK value to the integer `Build.VERSION.DEVICE_INITIAL_SDK_INT` field.

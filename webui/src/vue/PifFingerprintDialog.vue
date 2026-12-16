@@ -21,17 +21,17 @@ type LoadStatus = 'loading' | 'ready' | 'error'
 const RANDOM_SELECTION = '__random__'
 const preview = isDev()
 const previewDevices = [
-  { model: 'Pixel 6a', product: 'bluejay_beta', sdk: 32 },
+  { model: 'Pixel 7', product: 'panther_beta', sdk: 33 },
   { model: 'Pixel 9 Pro', product: 'caiman_beta', sdk: 34 },
   { model: 'Pixel 11 Pro XL', product: 'kodiak_beta', sdk: 37 },
 ]
 let previewState: PifFingerprintState = {
   enabled: true,
-  model: 'Pixel 6a',
-  product: 'bluejay_beta',
-  fingerprint: 'google/bluejay_beta/bluejay:CANARY/ZP11.260918.007/16484274:user/release-keys',
-  security_patch: '2026-10-05',
-  device_initial_sdk_int: 32,
+  model: 'Pixel 7',
+  product: 'panther_beta',
+  fingerprint: 'google/panther_beta/panther:CANARY/ZP11.261120.006/17159518:user/release-keys',
+  security_patch: '2026-12-05',
+  device_initial_sdk_int: 33,
   spoof_build: true,
   spoof_props: true,
   spoof_vending_build: false,
