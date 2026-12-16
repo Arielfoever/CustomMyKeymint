@@ -1,5 +1,16 @@
 # Third-Party Software
 
+## OhMyKeymint StrongBox keybox support
+
+The independent StrongBox keybox loader, per-security-level attestation identity
+management, database migration, and presence-aware file watching incorporate
+code from [qwq233/OhMyKeymint](https://github.com/qwq233/OhMyKeymint) at commit
+[`24f0c8cbbf442b01986fe9dc4b5178db30f0e89a`](https://github.com/qwq233/OhMyKeymint/commit/24f0c8cbbf442b01986fe9dc4b5178db30f0e89a).
+That code is copyright James Clef and is subject to the General License
+Agreement version 4 or later and the Oh My Keymint License, both retained in
+[`LICENSE.md`](../LICENSE.md) and [`LICENSE-2`](../LICENSE-2). Separately marked
+AOSP code retains its Apache License 2.0 notices.
+
 ## miuix-vue WebUI components
 
 The embedded WebUI is built with the Vue 3 components from
@@ -178,7 +189,10 @@ The optional app-local Java status bridge uses LSPlant (LGPL-3.0-or-later),
 revision 06bd3412d639d6b0d76fe6c7388066fe44e8963d, and its pinned DexBuilder
 and parallel-hashmap sources. The native inline backend is the upstream
 LSPlant test dependency io.github.vvb2060.ndk:dobby:1.2 (Apache-2.0), with
-org.lsposed.libcxx:libcxx:30.0.16248370 (Apache-2.0 WITH LLVM-exception).
+org.lsposed.libcxx:libcxx:30.0.16248370 (Apache-2.0 WITH LLVM-exception), and
+tukaani-project/xz-embedded (0BSD, revision
+52f2742ffcc8e19ad8fed94c03b8b16337b28bd0) for `.gnu_debugdata` mini-debuginfo
+decompression when resolving internal ART symbols.
 scripts/build_engineer_bridge.py pins source revisions and archive SHA-256
 digests. Dependencies are cached under target and are never fetched on-device.
 The generated callback and C++ glue only replace the selected engineering
