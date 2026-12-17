@@ -9,6 +9,8 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import tarfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -30,7 +32,24 @@ DOBBY_HASH = "251f48ae21686d7f69276c50644ca345f450e45110057437f7d76bb14cddf3a1"
 def download(name: str, url: str, digest: str) -> bytes:
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / name
-    raw = path.read_bytes() if path.is_file() else urllib.request.urlopen(url, timeout=60).read()
+    if path.is_file():
+        raw = path.read_bytes()
+    else:
+        for attempt in range(1, 6):
+            try:
+                with urllib.request.urlopen(url, timeout=60) as response:
+                    raw = response.read()
+                break
+            except (OSError, urllib.error.URLError) as error:
+                if attempt == 5:
+                    raise
+                delay = 2 ** (attempt - 1)
+                print(
+                    f"Download failed for {name} (attempt {attempt}/5): {error}; "
+                    f"retrying in {delay}s",
+                    flush=True,
+                )
+                time.sleep(delay)
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError(f"Dependency digest mismatch: {name}")
     if not path.exists():
