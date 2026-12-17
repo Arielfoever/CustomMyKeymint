@@ -109,9 +109,6 @@ impl PifProfile {
         if fingerprint.product != selected.product {
             return Err("fingerprint PRODUCT does not match the selected product".to_string());
         }
-        if source.manufacturer != "Google" || fingerprint.brand != "google" {
-            return Err("PIF profile must describe a Google device".to_string());
-        }
         if fingerprint.build_type != "user" || fingerprint.tags != "release-keys" {
             return Err("fingerprint must describe a user/release-keys build".to_string());
         }
@@ -292,9 +289,6 @@ impl PifProfile {
                 return Err(format!("stored {name} does not match fingerprint"));
             }
         }
-        if self.manufacturer != "Google" || self.brand != "google" {
-            return Err("stored PIF profile must describe a Google device".to_string());
-        }
         if self.build_type != "user" || self.tags != "release-keys" {
             return Err("stored fingerprint must describe a user/release-keys build".to_string());
         }
@@ -378,10 +372,10 @@ pub fn validate_product(value: &str) -> Result<(), String> {
     let Some(first) = bytes.next() else {
         return Err("product must not be empty".to_string());
     };
-    if !first.is_ascii_lowercase() && !first.is_ascii_digit() {
-        return Err("product must start with a lowercase ASCII letter or digit".to_string());
+    if !first.is_ascii_alphanumeric() {
+        return Err("product must start with an ASCII letter or digit".to_string());
     }
-    if !bytes.all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_') {
+    if !bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {
         return Err("product contains an unsupported character".to_string());
     }
     Ok(())
@@ -719,11 +713,11 @@ mod tests {
     }
 
     #[test]
-    fn product_validation_blocks_path_syntax_and_mixed_case() {
-        for product in ["oriole_beta", "pixel10", "a_b"] {
+    fn product_validation_accepts_case_and_blocks_path_syntax() {
+        for product in ["oriole_beta", "pixel10", "a_b", "PJZ110", "Pixel_6"] {
             validate_product(product).unwrap();
         }
-        for product in ["", "../oriole", "oriole.prop", "Pixel_6", "a-b", "_oriole"] {
+        for product in ["", "../oriole", "oriole.prop", "a-b", "_oriole", "a b"] {
             assert!(validate_product(product).is_err(), "{product}");
         }
     }
@@ -885,11 +879,17 @@ mod tests {
     }
 
     #[test]
-    fn source_profile_rejects_non_google_devices() {
-        let non_google = PROP
-            .replace("google/oriole_beta", "example/oriole_beta")
-            .replace("MANUFACTURER=Google", "MANUFACTURER=Example");
-        assert!(PifProfile::from_source(&selected(), non_google.as_bytes()).is_err());
+    fn source_profile_accepts_non_google_devices() {
+        let selected = DeviceEntry { model: "PJZ110".to_string(), product: "PJZ110".to_string() };
+        let source = b"FINGERPRINT=OnePlus/PJZ110/OP5D0DL1:16/BP2A.250605.015/V.3205195-ced00f-d0523d:user/release-keys\nMANUFACTURER=OnePlus\nMODEL=PJZ110\nSECURITY_PATCH=2026-08-01\nDEVICE_INITIAL_SDK_INT=35\n";
+        let profile = PifProfile::from_source(&selected, source).unwrap();
+        assert_eq!(profile.manufacturer, "OnePlus");
+        assert_eq!(profile.brand, "OnePlus");
+        assert_eq!(profile.product, "PJZ110");
+        assert_eq!(profile.device, "OP5D0DL1");
+        assert_eq!(profile.device_initial_sdk_int, Some(35));
+        let stored = profile.to_canonical_json().unwrap();
+        assert_eq!(PifProfile::from_json(stored.as_bytes()).unwrap(), profile);
     }
 
     #[test]
@@ -1050,6 +1050,20 @@ verboseLogs=3
         let profile = PifProfile::from_import(json.as_bytes(), import_defaults()).unwrap();
         assert_eq!(profile.device_initial_sdk_int, Some(35));
         assert!(!profile.spoof_build && !profile.spoof_props && profile.spoof_vending_build);
+    }
+
+    #[test]
+    fn imports_non_google_json_with_uppercase_product() {
+        let json = r#"{"version":2,"model":"PJZ110","product":"PJZ110","manufacturer":"OnePlus","fingerprint":"OnePlus/PJZ110/OP5D0DL1:16/BP2A.250605.015/V.3205195-ced00f-d0523d:user/release-keys","brand":"OnePlus","device":"OP5D0DL1","release":"16","id":"BP2A.250605.015","incremental":"V.3205195-ced00f-d0523d","build_type":"user","tags":"release-keys","security_patch":"2026-08-01","device_initial_sdk_int":35,"spoof_vending_build":true}"#;
+        let profile = PifProfile::from_import(json.as_bytes(), import_defaults()).unwrap();
+        assert_eq!(profile.model, "PJZ110");
+        assert_eq!(profile.manufacturer, "OnePlus");
+        assert_eq!(profile.brand, "OnePlus");
+        assert_eq!(profile.product, "PJZ110");
+        assert_eq!(profile.device_initial_sdk_int, Some(35));
+        assert!(profile.spoof_build && profile.spoof_props && profile.spoof_vending_build);
+        let canonical = profile.to_canonical_json().unwrap();
+        assert_eq!(PifProfile::from_json(canonical.as_bytes()).unwrap(), profile);
     }
 
     #[test]

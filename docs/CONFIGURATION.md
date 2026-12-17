@@ -411,23 +411,28 @@ update is preserved and the update is skipped. Java writes are sequential;
 on failure, fields already written remain applied and the payload does not
 report a verified update.
 The helper splits the fingerprint into its eight Build components. It stores
-the following values in canonical JSON only after they agree
-with one another and satisfy TrickyStore's value limits:
+the following values in canonical JSON only after they agree with one another
+and satisfy TrickyStore's value limits:
 
 ```text
-MANUFACTURER=Google
-MODEL=Pixel ...
-FINGERPRINT=google/.../...:.../.../...:user/release-keys
-BRAND=google
-PRODUCT=...
-DEVICE=...
-RELEASE=...
-ID=...
-INCREMENTAL=...
+MANUFACTURER=<profile manufacturer>
+MODEL=<profile model>
+FINGERPRINT=<brand>/<product>/<device>:<release>/<id>/<incremental>:<type>/<tags>
+BRAND=<fingerprint brand>
+PRODUCT=<fingerprint product>
+DEVICE=<fingerprint device>
+RELEASE=<fingerprint release>
+ID=<fingerprint id>
+INCREMENTAL=<fingerprint incremental>
 TYPE=user
 TAGS=release-keys
 SECURITY_PATCH=YYYY-MM-DD
 ```
+
+The downloaded Pixel feed supplies Google profiles, while a locally imported
+profile may describe another manufacturer. The stored `product` and the
+fingerprint's product component must match and may contain only ASCII letters,
+digits, and underscores, starting with an ASCII letter or digit.
 
 The complete candidate is atomically stored at
 `/data/misc/keystore/omk/data/pif_fingerprint.json`; an invalid download or

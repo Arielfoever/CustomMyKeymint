@@ -188,8 +188,8 @@ The **Security Level** row is read from the active Keybox certificate and shows
 either level.
 Continue to manage those settings through the documented active files.
 
-**Spoof PIF fingerprint** is the other network-backed action. PIF uses only the
-documented Pixel profile feed described below.
+**Spoof PIF fingerprint** is the other network-backed action. Its network-backed
+path uses only the documented Pixel profile feed described below.
 
 ### What happens when the WebUI saves the app list?
 
@@ -312,10 +312,11 @@ routing boundary.
 
 ### What does Spoof PIF fingerprint change?
 
-It stores a validated Pixel profile at
-`/data/misc/keystore/omk/data/pif_fingerprint.json`. The selected profile is
-downloaded through OMK's native HTTPS client, validated, and expanded into
-matching Android Build fields. OMK's own Zygisk payload reads that profile
+It stores a validated device profile at
+`/data/misc/keystore/omk/data/pif_fingerprint.json`. The downloaded feed
+supplies Pixel profiles, while a locally imported profile may describe another
+device. The selected profile is validated and expanded into matching Android
+Build fields. OMK's own Zygisk payload reads that profile
 when the target process starts through the Zygisk Next loader. Zygisk Next must
 be installed and active by the user; OMK does not bundle, install, or implement
 that loader.
